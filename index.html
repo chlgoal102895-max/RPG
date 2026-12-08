@@ -85,6 +85,18 @@
             box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
             position: relative;
         }
+        .ink-panel-sharp {
+            background-color: var(--panel-bg);
+            border: 1.5px solid #4a4052;
+            box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+            position: relative;
+        }
+        .ember-glow {
+            box-shadow: 0 0 20px rgba(255, 94, 26, 0.35);
+        }
+        .ember-text-glow {
+            text-shadow: 0 0 24px rgba(255, 94, 26, 0.45), 0 2px 6px rgba(0, 0, 0, 0.85);
+        }
 
         /* 툴팁 시스템 (마우스 호버 & 모바일 탭 포커스 지원, 뷰포트 경계 이탈 방지) */
         .tooltip-wrap {
@@ -139,6 +151,96 @@
             visibility: visible;
             opacity: 1;
             transform: translateX(-50%) translateY(0);
+        }
+
+        /* 상단 HUD / 대치 패널 전용 하향 툴팁 (상단·우측 이탈 방지) */
+        .tooltip-wrap.tooltip-below .tooltip-content,
+        .hud-stat-grid .tooltip-wrap .tooltip-content {
+            top: calc(100% + 8px);
+            bottom: auto;
+            left: auto;
+            right: 0;
+            transform: translateY(-4px);
+        }
+        .tooltip-wrap.tooltip-below:hover .tooltip-content,
+        .tooltip-wrap.tooltip-below:focus-within .tooltip-content,
+        .hud-stat-grid .tooltip-wrap:hover .tooltip-content,
+        .hud-stat-grid .tooltip-wrap:focus-within .tooltip-content {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 모험가의 이야기 스타일 컴팩트 UI 요소 */
+        .orb-slot {
+            width: 0.875rem;
+            height: 0.875rem;
+            border-radius: 9999px;
+            border: 1px solid #3f3946;
+            background: #0d0b10;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
+        }
+        @media (min-width: 640px) {
+            .orb-slot {
+                width: 1rem;
+                height: 1rem;
+            }
+        }
+        .orb-fill {
+            position: absolute;
+            inset: 0 auto 0 0;
+            border-radius: 9999px;
+            transition: width 0.25s ease;
+        }
+        .orb-slot::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            width: 35%;
+            height: 25%;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.35);
+            pointer-events: none;
+        }
+        .stat-chip {
+            background-color: rgba(12, 10, 14, 0.92);
+            border: 1px solid #2e2935;
+            border-radius: 0.5rem;
+            padding: 0.25rem 0.45rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.3rem;
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: help;
+            transition: border-color 0.15s ease;
+        }
+        .journey-track {
+            height: 0.375rem;
+            background-color: #0c0a0e;
+            border: 1px solid #2e2935;
+            border-radius: 9999px;
+            position: relative;
+        }
+        .dock-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.125rem;
+            padding: 0.35rem 0.7rem;
+            border-radius: 0.75rem;
+            color: #d6d3d1;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+        .dock-btn:hover {
+            color: #fcd34d;
+            background-color: rgba(28, 25, 33, 0.9);
         }
 
         /* 주사위 흔들림 애니메이션 */
@@ -379,145 +481,113 @@
         </section>
 
         <!-- ==================== 4. 메인 게임 플레이 화면 ==================== -->
-        <section id="screen-game" class="hidden flex-1 flex flex-col gap-3 animate-fade-up">
+        <section id="screen-game" class="hidden flex-1 flex flex-col gap-2.5 animate-fade-up">
 
-            <!-- 상단 상태창 (HUD) -->
-            <header class="ink-panel rounded-2xl p-3 sm:p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2.5">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <img id="hud-player-portrait" src="02.png" onerror="window.applySafePortraitFallback(this)" alt="플레이어 프로필" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl portrait-frame shrink-0">
-                        <div class="min-w-0 space-y-1">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded bg-rose-950/80 border border-rose-800/60 text-rose-400 text-xs font-bold shrink-0" id="hud-stage">1 / 9장</span>
-                                <h3 class="font-serif-kr font-bold text-stone-100 text-sm sm:text-base min-w-0" id="hud-player-title">특수 2기 서진우</h3>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-amber-400 border border-stone-700" id="hud-profile-badge">야근에 찌든 전략가</span>
-                                <span class="text-[11px] px-2 py-0.5 rounded bg-orange-950/80 text-orange-300 border border-orange-700/60 font-bold" id="hud-reroll-badge">🎲 선택지별 재굴림: 2회/판정</span>
-                            </div>
+            <!-- 상단 통합 상태창 (모험가의 이야기 스타일 1블록 HUD) -->
+            <header class="ink-panel rounded-2xl p-2.5 sm:p-3 space-y-2">
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <img id="hud-player-portrait" src="02.png" onerror="window.applySafePortraitFallback(this)" alt="플레이어 프로필" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl portrait-frame shrink-0">
+
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <!-- 1행: 이름 · 프로파일 -->
+                        <div class="flex items-center gap-1.5 min-w-0 bg-stone-950/85 border border-stone-800/90 rounded-lg px-2 py-0.5">
+                            <span id="hud-player-title" class="font-serif-kr font-bold text-xs sm:text-sm text-stone-100 truncate">서진우</span>
+                            <span class="text-stone-600 text-[10px] shrink-0">·</span>
+                            <span id="hud-profile-badge" class="text-[11px] text-amber-400 truncate">야근에 찌든 전략가</span>
+                        </div>
+
+                        <!-- 2행: 체력(HP) 오브 5칸 + 수치 -->
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <i class="fa-solid fa-heart text-rose-500 text-xs shrink-0 w-3.5 text-center" title="체력 (HP)"></i>
+                            <div id="hud-hp-orbs" class="flex items-center gap-1"></div>
+                            <span class="text-[11px] font-bold text-rose-300/90 ml-auto tabular-nums shrink-0"><span id="hud-hp">100</span>/<span id="hud-max-hp">100</span></span>
+                        </div>
+
+                        <!-- 3행: 평정심(멘탈) 오브 5칸 + 수치 -->
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <i class="fa-solid fa-brain text-sky-400 text-xs shrink-0 w-3.5 text-center" title="평정심 (멘탈)"></i>
+                            <div id="hud-mental-orbs" class="flex items-center gap-1"></div>
+                            <span class="text-[11px] font-bold text-sky-300/90 ml-auto tabular-nums shrink-0"><span id="hud-mental">100</span>/<span id="hud-max-mental">100</span></span>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
-                        <button onclick="Game.openBondModal()" class="px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-300 border border-amber-800/50 text-xs font-bold flex items-center gap-1.5 transition" title="특수 2기 동기 신뢰도">
-                            <i class="fa-solid fa-users"></i>
-                            <span>동기 유대</span>
-                        </button>
-                        <button onclick="Game.openInventoryModal()" class="relative px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 text-xs font-bold flex items-center gap-1.5 transition" title="소지품 및 현대 유물">
-                            <i class="fa-solid fa-briefcase text-orange-400"></i>
-                            <span>소지품</span>
-                            <span id="hud-item-count" class="px-1.5 rounded-full bg-orange-600 text-[10px] text-white">1</span>
-                        </button>
-                        <button onclick="Game.toggleSound()" id="btn-sound-game" class="p-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700 text-xs transition">
-                            <i class="fa-solid fa-volume-high"></i>
-                        </button>
+                    <!-- 우측 2x2 미니 스탯 배지 -->
+                    <div class="hud-stat-grid grid grid-cols-2 gap-1 shrink-0 w-[108px] sm:w-[126px]">
+                        <div tabindex="0" class="tooltip-wrap tooltip-below stat-chip hover:border-rose-500/60" aria-label="무력">
+                            <i class="fa-solid fa-hand-fist text-rose-400 text-[11px]"></i>
+                            <span class="text-rose-300 tabular-nums" id="hud-stat-might">1</span>
+                            <div class="tooltip-content">
+                                <div class="font-bold text-rose-400 mb-1">무력 (Might) — 상한선 없음</div>
+                                물리적 완력과 검술 전투력입니다. 현대인의 몸으로 시작해 수치가 낮지만, 피나는 수련을 통해 한계 없이 초인적 경지(10+)까지 돌파할 수 있습니다.
+                            </div>
+                        </div>
+                        <div tabindex="0" class="tooltip-wrap tooltip-below stat-chip hover:border-amber-500/60" aria-label="지략">
+                            <i class="fa-solid fa-chess text-amber-400 text-[11px]"></i>
+                            <span class="text-amber-300 tabular-nums" id="hud-stat-cunning">4</span>
+                            <div class="tooltip-content">
+                                <div class="font-bold text-amber-400 mb-1">지략 (Cunning)</div>
+                                시험 규칙의 허점 간파, 함정 설계, 현대 과학·행정 지식 응용 능력입니다. 두뇌 싸움 판정의 성공률을 높입니다.
+                            </div>
+                        </div>
+                        <div tabindex="0" class="tooltip-wrap tooltip-below stat-chip hover:border-orange-500/60" aria-label="연기">
+                            <i class="fa-solid fa-masks-theater text-orange-400 text-[11px]"></i>
+                            <span class="text-orange-300 tabular-nums" id="hud-stat-acting">2</span>
+                            <div class="tooltip-content">
+                                <div class="font-bold text-orange-400 mb-1">연기 (Acting & Bluff)</div>
+                                사회생활로 다져진 포커페이스와 블러핑 능력입니다. 나견의 가짜 천재 연기를 보조하거나 강자의 기선을 제압할 때 쓰입니다.
+                            </div>
+                        </div>
+                        <div tabindex="0" class="tooltip-wrap tooltip-below stat-chip hover:border-emerald-500/60" aria-label="통찰">
+                            <i class="fa-solid fa-eye text-emerald-400 text-[11px]"></i>
+                            <span class="text-emerald-300 tabular-nums" id="hud-stat-insight">3</span>
+                            <div class="tooltip-content">
+                                <div class="font-bold text-emerald-400 mb-1">통찰 (Insight)</div>
+                                상대의 살기, 시선, 거짓말을 읽어내는 관찰력입니다. 나견의 위화감이나 눌진의 숨긴 실력을 포착하고 기습을 회피합니다.
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- 체력(HP) & 평정심(Mental) 게이지 -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div class="bg-stone-950/90 p-2.5 rounded-xl border border-stone-800 min-w-0">
-                        <div class="flex flex-wrap justify-between items-center gap-1 text-xs mb-1">
-                            <span class="text-rose-400 font-bold flex items-center gap-1"><i class="fa-solid fa-heart-pulse"></i> 체력 (HP)</span>
-                            <span class="font-bold text-stone-200"><span id="hud-hp">100</span>/<span id="hud-max-hp">100</span></span>
-                        </div>
-                        <div class="w-full h-1.5 bg-stone-900 rounded-full overflow-hidden">
-                            <div id="hud-hp-bar" class="h-full bg-rose-600 transition-all duration-300" style="width: 100%"></div>
-                        </div>
+                <!-- 슬림 여정 진행 바 -->
+                <div class="flex items-center gap-2 pt-0.5">
+                    <div class="journey-track flex-1">
+                        <div id="hud-progress-bar" class="h-full rounded-full bg-gradient-to-r from-orange-600 to-amber-400 transition-all duration-300" style="width: 11%"></div>
+                        <span id="hud-progress-marker" class="w-2 h-2 bg-amber-300 border border-orange-950 rotate-45 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-300 shadow-[0_0_6px_rgba(251,191,36,0.9)]" style="left: 11%"></span>
                     </div>
-                    <div class="bg-stone-950/90 p-2.5 rounded-xl border border-stone-800 min-w-0">
-                        <div class="flex flex-wrap justify-between items-center gap-1 text-xs mb-1">
-                            <span class="text-sky-400 font-bold flex items-center gap-1"><i class="fa-solid fa-brain"></i> 평정심 (멘탈)</span>
-                            <span class="font-bold text-stone-200"><span id="hud-mental">100</span>/<span id="hud-max-mental">100</span></span>
-                        </div>
-                        <div class="w-full h-1.5 bg-stone-900 rounded-full overflow-hidden">
-                            <div id="hud-mental-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 100%"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4대 핵심 스탯 바 (직관적 툴팁 내장) -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
-                    <div tabindex="0" class="tooltip-wrap bg-stone-950/80 py-2 px-1.5 rounded-lg border border-stone-800 hover:border-rose-500/60 cursor-help transition">
-                        <div class="text-[11px] text-stone-400 flex items-center justify-center gap-1">
-                            <span>무력</span><i class="fa-regular fa-circle-question text-[9px] text-stone-500"></i>
-                        </div>
-                        <div class="font-black text-sm sm:text-base text-rose-400" id="hud-stat-might">1</div>
-                        <div class="tooltip-content">
-                            <div class="font-bold text-rose-400 mb-1">무력 (Might) — 상한선 없음</div>
-                            물리적 완력과 검술 전투력입니다. 현대인의 몸으로 시작해 수치가 낮지만, 피나는 수련을 통해 한계 없이 초인적 경지(10+)까지 돌파할 수 있습니다.
-                        </div>
-                    </div>
-                    <div tabindex="0" class="tooltip-wrap bg-stone-950/80 py-2 px-1.5 rounded-lg border border-stone-800 hover:border-amber-500/60 cursor-help transition">
-                        <div class="text-[11px] text-stone-400 flex items-center justify-center gap-1">
-                            <span>지략</span><i class="fa-regular fa-circle-question text-[9px] text-stone-500"></i>
-                        </div>
-                        <div class="font-black text-sm sm:text-base text-amber-400" id="hud-stat-cunning">4</div>
-                        <div class="tooltip-content">
-                            <div class="font-bold text-amber-400 mb-1">지략 (Cunning)</div>
-                            시험 규칙의 허점 간파, 함정 설계, 현대 과학·행정 지식 응용 능력입니다. 두뇌 싸움 판정의 성공률을 높입니다.
-                        </div>
-                    </div>
-                    <div tabindex="0" class="tooltip-wrap bg-stone-950/80 py-2 px-1.5 rounded-lg border border-stone-800 hover:border-orange-500/60 cursor-help transition">
-                        <div class="text-[11px] text-stone-400 flex items-center justify-center gap-1">
-                            <span>연기</span><i class="fa-regular fa-circle-question text-[9px] text-stone-500"></i>
-                        </div>
-                        <div class="font-black text-sm sm:text-base text-orange-400" id="hud-stat-acting">2</div>
-                        <div class="tooltip-content">
-                            <div class="font-bold text-orange-400 mb-1">연기 (Acting & Bluff)</div>
-                            사회생활로 다져진 포커페이스와 블러핑 능력입니다. 나견의 가짜 천재 연기를 보조하거나 강자의 기선을 제압할 때 쓰입니다.
-                        </div>
-                    </div>
-                    <div tabindex="0" class="tooltip-wrap bg-stone-950/80 py-2 px-1.5 rounded-lg border border-stone-800 hover:border-emerald-500/60 cursor-help transition">
-                        <div class="text-[11px] text-stone-400 flex items-center justify-center gap-1">
-                            <span>통찰</span><i class="fa-regular fa-circle-question text-[9px] text-stone-500"></i>
-                        </div>
-                        <div class="font-black text-sm sm:text-base text-emerald-400" id="hud-stat-insight">3</div>
-                        <div class="tooltip-content">
-                            <div class="font-bold text-emerald-400 mb-1">통찰 (Insight)</div>
-                            상대의 살기, 시선, 거짓말을 읽어내는 관찰력입니다. 나견의 위화감이나 눌진의 숨긴 실력을 포착하고 기습을 회피합니다.
-                        </div>
-                    </div>
+                    <span id="hud-stage" class="text-[11px] font-bold text-amber-400/90 tabular-nums shrink-0">1/9장</span>
                 </div>
             </header>
 
-            <!-- 턴제 심리전 대치 패널 (상급 기사 피도란스 / 동번장군 해진 대치 시 활성화) -->
-            <div id="duel-panel" class="hidden ink-panel-sharp rounded-2xl p-4 border-rose-700/70 animate-fade-up">
-                <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <img id="duel-player-portrait" src="02.png" onerror="window.applySafePortraitFallback(this)" alt="대치 중인 플레이어" class="w-11 h-11 rounded-xl portrait-frame shrink-0">
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-700 text-xs font-black shrink-0">심리전 대치</span>
-                                <h4 class="font-serif-kr font-black text-base sm:text-lg text-stone-100 min-w-0" id="duel-enemy-name">동번장군 해진</h4>
-                            </div>
-                            <div class="text-[11px] text-amber-400/90 font-semibold mt-0.5" id="duel-player-label">이방인 대치 중</div>
-                        </div>
+            <!-- 턴제 심리전 대치 패널 (압축형 2줄 스트립) -->
+            <div id="duel-panel" class="hidden ink-panel-sharp rounded-xl px-3 py-2.5 border-rose-700/70 animate-fade-up space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-700 text-[10px] font-black shrink-0">심리전</span>
+                        <h4 class="font-serif-kr font-black text-sm sm:text-base text-stone-100 truncate" id="duel-enemy-name">동번장군 해진</h4>
                     </div>
                     <span class="text-xs font-bold text-amber-400 shrink-0" id="duel-turn-badge">제 1합</span>
                 </div>
-                <p class="text-xs text-stone-400 mb-3 leading-relaxed" id="duel-enemy-desc">유성류를 다루는 지혜로운 장군이 날카로운 눈으로 당신과 나견의 빈틈을 관찰하고 있습니다.</p>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div tabindex="0" class="tooltip-wrap cursor-help min-w-0">
-                        <div class="flex flex-wrap justify-between items-center gap-1 text-xs mb-1">
-                            <span class="text-amber-400 font-bold flex items-center gap-1">상대의 전의 (0% 시 승리) <i class="fa-regular fa-circle-question text-[10px]"></i></span>
-                            <span class="font-black text-stone-100"><span id="duel-will">100</span>%</span>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div tabindex="0" class="tooltip-wrap tooltip-below cursor-help min-w-0">
+                        <div class="flex justify-between items-center text-[11px] mb-1">
+                            <span class="text-amber-400 font-bold">상대 전의 <span class="text-stone-400 font-normal">(0% 승)</span></span>
+                            <span class="font-black text-stone-100 tabular-nums"><span id="duel-will">100</span>%</span>
                         </div>
-                        <div class="w-full h-2 bg-stone-950 rounded-full overflow-hidden border border-stone-800">
+                        <div class="w-full h-1.5 bg-stone-950 rounded-full overflow-hidden border border-stone-800">
                             <div id="duel-will-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 100%"></div>
                         </div>
                         <div class="tooltip-content">
                             <div class="font-bold text-amber-400 mb-1">상대의 전의 (Willpower)</div>
-                            상대가 당신을 시험하거나 추궁하려는 의지입니다. 지략·연기·통찰 심리전 행동에 성공해 0%로 만들면 칼을 맞대지 않고 물러나게 만듭니다.
+                            상대가 당신을 시험하거나 추궁하려는 의지입니다. 심리전 행동에 성공해 0%로 만들면 칼을 맞대지 않고 물러나게 만듭니다.
                         </div>
                     </div>
-                    <div tabindex="0" class="tooltip-wrap cursor-help min-w-0">
-                        <div class="flex flex-wrap justify-between items-center gap-1 text-xs mb-1">
-                            <span class="text-rose-400 font-bold flex items-center gap-1">정체 의심도 (100% 시 발각) <i class="fa-regular fa-circle-question text-[10px]"></i></span>
-                            <span class="font-black text-stone-100"><span id="duel-suspicion">20</span>%</span>
+                    <div tabindex="0" class="tooltip-wrap tooltip-below cursor-help min-w-0">
+                        <div class="flex justify-between items-center text-[11px] mb-1">
+                            <span class="text-rose-400 font-bold">의심도 <span class="text-stone-400 font-normal">(100% 패)</span></span>
+                            <span class="font-black text-stone-100 tabular-nums"><span id="duel-suspicion">20</span>%</span>
                         </div>
-                        <div class="w-full h-2 bg-stone-950 rounded-full overflow-hidden border border-stone-800">
+                        <div class="w-full h-1.5 bg-stone-950 rounded-full overflow-hidden border border-stone-800">
                             <div id="duel-suspicion-bar" class="h-full bg-rose-600 transition-all duration-300" style="width: 20%"></div>
                         </div>
                         <div class="tooltip-content">
@@ -528,34 +598,52 @@
                 </div>
             </div>
 
-            <!-- 중앙 스토리 로그 & 만화 패널 헤더 -->
-            <main class="ink-panel-sharp rounded-2xl p-4 sm:p-6 flex-1 flex flex-col justify-between min-h-[280px]">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-3 mb-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div id="event-icon-box" class="w-11 h-11 rounded-xl bg-orange-950/60 border border-orange-700/60 flex items-center justify-center text-orange-400 text-xl shrink-0">
-                            <i class="fa-solid fa-fire"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400" id="event-tag">EP-01 · 특수 2기 선발</div>
-                            <h2 class="font-serif-kr text-lg sm:text-xl font-black text-stone-100" id="event-title">회적색 여우 '루디카'의 3일 시험</h2>
-                        </div>
-                    </div>
-                    <!-- 현재 동행 중인 주요 동기 뱃지 -->
-                    <div id="event-cast-badges" class="flex flex-wrap gap-1.5 justify-start sm:justify-end">
-                        <!-- JS로 동적 표시 -->
-                    </div>
+            <!-- 중앙 스토리 로그 -->
+            <main class="ink-panel-sharp rounded-2xl p-3.5 sm:p-5 flex-1 flex flex-col justify-between min-h-[280px]">
+                <div class="flex items-center gap-2 border-b border-stone-800/80 pb-2.5 mb-3 min-w-0">
+                    <span id="event-icon-box" class="text-orange-400 text-sm shrink-0">
+                        <i class="fa-solid fa-fire-flame-curved"></i>
+                    </span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400 shrink-0" id="event-tag">EP-01</span>
+                    <span class="text-stone-700 text-xs shrink-0">·</span>
+                    <h2 class="font-serif-kr text-base sm:text-lg font-black text-stone-100 truncate" id="event-title">회적색 여우 '루디카'의 3일 시험</h2>
                 </div>
 
                 <!-- 누적 내러티브 스크롤 창 -->
-                <div id="story-log" class="flex-1 overflow-y-auto pr-1 pb-4 space-y-3.5 max-h-[380px] sm:max-h-[440px] text-sm sm:text-base leading-relaxed font-serif-kr text-stone-200">
+                <div id="story-log" class="flex-1 overflow-y-auto pr-1 pb-3 space-y-3 min-h-[240px] max-h-[48vh] sm:max-h-[54vh] text-sm sm:text-base leading-relaxed font-serif-kr text-stone-200">
                     <!-- 스토리 로그 누적 -->
                 </div>
             </main>
 
             <!-- 하단 선택지 패널 -->
-            <footer id="choices-container" class="space-y-2.5 pb-6">
+            <footer id="choices-container" class="space-y-2">
                 <!-- 선택지 버튼 렌더링 -->
             </footer>
+
+            <!-- 하단 미니 아이콘 독 -->
+            <nav id="game-bottom-dock" class="ink-panel rounded-2xl px-2 py-1.5 flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1">
+                    <button onclick="Game.openBondModal()" class="dock-btn" title="특수 2기 동기 신뢰도">
+                        <i class="fa-solid fa-users text-amber-400 text-sm"></i>
+                        <span class="text-[10px] font-bold">유대</span>
+                    </button>
+                    <button onclick="Game.openInventoryModal()" class="dock-btn relative" title="소지품 및 현대 유물">
+                        <i class="fa-solid fa-briefcase text-orange-400 text-sm"></i>
+                        <span class="text-[10px] font-bold">소지품</span>
+                        <span id="hud-item-count" class="absolute top-0.5 right-0.5 px-1 min-w-[15px] h-[15px] rounded-full bg-orange-600 text-[9px] font-black text-white flex items-center justify-center">1</span>
+                    </button>
+                    <button onclick="Game.openCodex()" class="dock-btn" title="에필로그 도감">
+                        <i class="fa-solid fa-book-skull text-amber-300 text-sm"></i>
+                        <span class="text-[10px] font-bold">도감 <span id="dock-codex-count" class="text-amber-400">0/10</span></span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="Game.toggleSound()" id="btn-sound-game" class="dock-btn" title="효과음 켜기/끄기">
+                        <i class="fa-solid fa-volume-high text-sm"></i>
+                        <span class="text-[10px] font-bold">소리</span>
+                    </button>
+                </div>
+            </nav>
         </section>
 
         <!-- ==================== 5. 에필로그(엔딩) 결과 화면 ==================== -->
@@ -723,49 +811,6 @@
                 <!-- JS 동적 렌더링 -->
             </div>
             <button onclick="Game.closeModal('modal-codex')" class="mt-3 w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-bold shrink-0">
-                닫기
-            </button>
-        </div>
-    </div>
-
-    <!-- ==================== 모달 3: 소지품 및 현대 유물 모달 ==================== -->
-    <div id="modal-inventory" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="ink-panel-sharp rounded-2xl p-5 sm:p-6 max-w-md w-full max-h-[85vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-stone-800 pb-3 mb-4">
-                <h3 class="font-serif-kr text-lg font-black text-stone-100 flex items-center gap-2">
-                    <i class="fa-solid fa-briefcase text-orange-400"></i> 소지품 및 현대 물품
-                </h3>
-                <button onclick="Game.closeModal('modal-inventory')" class="text-stone-400 hover:text-stone-200 p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div id="inventory-list-container" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
-                <!-- JS 동적 렌더링 -->
-            </div>
-            <button onclick="Game.closeModal('modal-inventory')" class="mt-4 w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-bold">
-                닫기
-            </button>
-        </div>
-    </div>
-
-    <!-- ==================== 모달 4: 10종 에필로그 도감 모달 ==================== -->
-    <div id="modal-codex" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="ink-panel-sharp rounded-2xl p-5 sm:p-6 max-w-2xl w-full max-h-[85vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-stone-800 pb-3 mb-4">
-                <div>
-                    <h3 class="font-serif-kr text-xl font-black text-stone-100 flex items-center gap-2">
-                        <i class="fa-solid fa-book-skull text-amber-400"></i> 잔불의 연대기 : 에필로그 도감
-                    </h3>
-                    <p class="text-xs text-stone-400 mt-0.5">수집된 결말은 브라우저에 영구 저장됩니다. (<span id="codex-count-label">0/10</span>)</p>
-                </div>
-                <button onclick="Game.closeModal('modal-codex')" class="text-stone-400 hover:text-stone-200 p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div id="codex-cards-grid" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1">
-                <!-- JS 동적 렌더링 -->
-            </div>
-            <button onclick="Game.closeModal('modal-codex')" class="mt-4 w-full py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-bold">
                 닫기
             </button>
         </div>
@@ -1074,7 +1119,7 @@
                     id: "ep01_ludika",
                     tag: "EP-01 · 특수 2기 선발 시험",
                     title: "회적색 여우 '루디카'의 3일 시험",
-                    icon: "fa-fox",
+                    icon: "fa-fire-flame-curved",
                     cast: ["나견", "루지안", "라우준", "루디카"],
                     text: "붉은 단발머리에 여우처럼 날카로운 적안을 빛내는 상급 기사 '루디카'가 성벽 위에서 차갑게 내려다봅니다.\n\"특수 견습 기사 2기 시험은 간단하다. 3일 안에 기사를 이겨라.\"\n\n말도 안 되는 과제에 수험생들이 동요하는 가운데, 우디온 출신의 검은 머리 소년 '나진(나견)'이 지친 눈매로 조용히 주변 지형과 시험 규칙을 훑어보고 있습니다.",
                     choices: [
@@ -1684,8 +1729,8 @@
                 }
                 if (gameBtn) {
                     gameBtn.innerHTML = SoundFX.enabled
-                        ? '<i class="fa-solid fa-volume-high"></i>'
-                        : '<i class="fa-solid fa-volume-xmark"></i>';
+                        ? '<i class="fa-solid fa-volume-high text-sm"></i><span class="text-[10px] font-bold">소리</span>'
+                        : '<i class="fa-solid fa-volume-xmark text-sm text-stone-500"></i><span class="text-[10px] font-bold text-stone-500">음소거</span>';
                 }
                 if (SoundFX.enabled) SoundFX.click();
             },
@@ -1853,7 +1898,7 @@
                     },
                     inventory: [
                         { ...prof.relic, used: false },
-                        { id: "issue_sword", name: "보급형 견습 장검", icon: "fa-sword", rarity: "기본 무장", desc: "특수 2기 합격생에게 지급되는 표준 장검." }
+                        { id: "issue_sword", name: "보급형 견습 장검", icon: "fa-khanda", rarity: "기본 무장", desc: "특수 2기 합격생에게 지급되는 표준 장검." }
                     ],
                     modernSuccessCount: 0,
                     overworkCount: 0,
@@ -1871,6 +1916,26 @@
                 this.loadCurrentStage();
             },
 
+            renderOrbs(containerId, current, max, theme) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                const totalOrbs = 5;
+                const ratio = Math.max(0, Math.min(1, current / Math.max(1, max)));
+                const filledUnits = ratio * totalOrbs;
+                const fillClass = theme === 'hp'
+                    ? 'bg-gradient-to-br from-rose-400 via-rose-600 to-red-800'
+                    : 'bg-gradient-to-br from-cyan-300 via-sky-500 to-teal-700';
+                const activeBorder = theme === 'hp' ? 'border-rose-500/80' : 'border-sky-400/80';
+
+                let html = '';
+                for (let i = 0; i < totalOrbs; i++) {
+                    const fillPct = Math.max(0, Math.min(100, Math.round((filledUnits - i) * 100)));
+                    const borderClass = fillPct > 0 ? activeBorder : 'border-stone-700';
+                    html += `<span class="orb-slot ${borderClass}"><span class="orb-fill ${fillClass}" style="width: ${fillPct}%"></span></span>`;
+                }
+                container.innerHTML = html;
+            },
+
             updateHUD() {
                 const s = this.state;
                 const prof = GDD_DATA.profiles[s.profileKey];
@@ -1884,19 +1949,34 @@
                     }
                 });
 
-                document.getElementById('hud-stage').textContent = `${Math.min(s.stageIndex + 1, GDD_DATA.stages.length)} / ${GDD_DATA.stages.length}장`;
-                document.getElementById('hud-player-title').textContent = `특수 2기 ${s.name}`;
+                const totalStages = GDD_DATA.stages.length;
+                const currentStep = Math.min(s.stageIndex + 1, totalStages);
+                const progressPct = Math.min(100, Math.round((currentStep / totalStages) * 100));
+
+                document.getElementById('hud-stage').textContent = `${currentStep}/${totalStages}장`;
+                document.getElementById('hud-player-title').textContent = s.name;
                 document.getElementById('hud-profile-badge').textContent = prof.name;
-                document.getElementById('hud-reroll-badge').textContent = `🎲 이 선택지 재굴림: ${s.choiceRerollsLeft}/2`;
+
+                const rerollBadge = document.getElementById('hud-reroll-badge');
+                if (rerollBadge) rerollBadge.textContent = `🎲 이 선택지 재굴림: ${s.choiceRerollsLeft}/2`;
                 document.getElementById('hud-item-count').textContent = s.inventory.length;
+
+                const progressBar = document.getElementById('hud-progress-bar');
+                if (progressBar) progressBar.style.width = `${progressPct}%`;
+                const progressMarker = document.getElementById('hud-progress-marker');
+                if (progressMarker) progressMarker.style.left = `${progressPct}%`;
 
                 document.getElementById('hud-hp').textContent = Math.max(0, s.hp);
                 document.getElementById('hud-max-hp').textContent = s.maxHp;
-                document.getElementById('hud-hp-bar').style.width = `${Math.max(0, (s.hp / s.maxHp) * 100)}%`;
+                this.renderOrbs('hud-hp-orbs', s.hp, s.maxHp, 'hp');
+                const hpBar = document.getElementById('hud-hp-bar');
+                if (hpBar) hpBar.style.width = `${Math.max(0, (s.hp / s.maxHp) * 100)}%`;
 
                 document.getElementById('hud-mental').textContent = Math.max(0, s.mental);
                 document.getElementById('hud-max-mental').textContent = s.maxMental;
-                document.getElementById('hud-mental-bar').style.width = `${Math.max(0, (s.mental / s.maxMental) * 100)}%`;
+                this.renderOrbs('hud-mental-orbs', s.mental, s.maxMental, 'mental');
+                const mentalBar = document.getElementById('hud-mental-bar');
+                if (mentalBar) mentalBar.style.width = `${Math.max(0, (s.mental / s.maxMental) * 100)}%`;
 
                 document.getElementById('hud-stat-might').textContent = s.stats.might;
                 document.getElementById('hud-stat-cunning').textContent = s.stats.cunning;
@@ -1959,11 +2039,13 @@
                 document.getElementById('event-title').textContent = stage.title;
                 document.getElementById('event-icon-box').innerHTML = `<i class="fa-solid ${stage.icon}"></i>`;
 
-                // 등장인물 뱃지 렌더링
+                // 등장인물 뱃지 렌더링 (요소가 존재할 경우에만)
                 const castBox = document.getElementById('event-cast-badges');
-                castBox.innerHTML = (stage.cast || []).map(c => `
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-stone-900 border border-stone-700 text-stone-300">${c}</span>
-                `).join('');
+                if (castBox) {
+                    castBox.innerHTML = (stage.cast || []).map(c => `
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-stone-900 border border-stone-700 text-stone-300">${c}</span>
+                    `).join('');
+                }
 
                 this.addLog(`\n[ ${stage.title} ]\n${stage.text}`);
 
@@ -2001,40 +2083,21 @@
                     const effectiveDc = choice.dc + (statShortfall * 3) + (bondShortfall * 2);
 
                     const btn = document.createElement('button');
-                    btn.className = `w-full h-auto text-left p-4 rounded-xl ink-panel transition transform active:scale-[0.99] flex flex-col gap-2.5 cursor-pointer ${
+                    btn.className = `w-full h-auto text-left p-3 sm:p-3.5 rounded-xl ink-panel transition transform active:scale-[0.99] cursor-pointer ${
                         isUnmet
                             ? 'border-rose-900/80 hover:border-rose-500 bg-rose-950/15'
                             : 'hover:border-orange-500/80 hover:bg-stone-900/90'
                     }`;
 
                     btn.innerHTML = `
-                        <div class="w-full min-w-0">
-                            <span class="text-sm sm:text-base text-stone-100 font-medium leading-relaxed block">${choice.text}</span>
-                        </div>
-                        <div class="w-full flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-800/70">
-                            <div class="min-w-0">
-                                ${isUnmet
-                                    ? `<span class="inline-flex items-start gap-1.5 text-xs font-bold text-rose-400 leading-normal">
-                                         <i class="fa-solid fa-triangle-exclamation mt-0.5 shrink-0"></i>
-                                         <span>요구 조건 미달 — 리스크를 감수하고 강행 (DC +${effectiveDc - choice.dc})</span>
-                                       </span>`
-                                    : `<span class="inline-flex items-start gap-1.5 text-xs font-semibold text-emerald-400/90 leading-normal">
-                                         <i class="fa-solid fa-check mt-0.5 shrink-0"></i>
-                                         <span>요구 조건 충족 (현재 ${statMeta.label} ${curStat})</span>
-                                       </span>`
-                                }
-                            </div>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-xs px-2.5 py-1 rounded bg-stone-950 border border-stone-700 text-amber-300 font-bold leading-snug">
-                                    🎲 재굴림 2회
-                                </span>
-                                <span class="text-xs px-2.5 py-1 rounded bg-stone-950 border ${isUnmet ? 'border-rose-700/70 text-rose-300' : 'border-stone-700 ' + statMeta.color} font-bold leading-snug">
-                                    요구: ${statMeta.label} ${reqStat}↑${bondReqLabel}
-                                </span>
-                                <span class="text-xs px-2.5 py-1 rounded ${isUnmet ? 'bg-rose-950/90 border-rose-600/70 text-rose-300' : 'bg-orange-950/80 border-orange-700/60 text-orange-300'} border font-extrabold leading-snug">
-                                    DC ${effectiveDc}
-                                </span>
-                            </div>
+                        <div class="text-sm text-stone-100 font-medium leading-snug">${choice.text}</div>
+                        <div class="flex flex-wrap items-center justify-end gap-1.5 mt-2">
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-stone-950 border ${isUnmet ? 'border-rose-700/70 text-rose-300' : 'border-stone-700 ' + statMeta.color} font-bold">
+                                <i class="fa-solid ${statMeta.icon} mr-1"></i>${statMeta.label} ${reqStat}↑${bondReqLabel}
+                            </span>
+                            <span class="text-[11px] px-2 py-0.5 rounded border font-extrabold ${isUnmet ? 'bg-rose-950/90 border-rose-600/70 text-rose-300' : 'bg-orange-950/80 border-orange-700/60 text-orange-300'}">
+                                ${isUnmet ? `⚠ 강행 DC ${effectiveDc}` : `DC ${effectiveDc}`}
+                            </span>
                         </div>
                     `;
                     btn.onclick = () => this.executeDiceCheck(choice, { isUnmet, effectiveDc, statShortfall, bondShortfall });
@@ -2044,12 +2107,12 @@
 
             getStatMeta(key) {
                 const map = {
-                    might: { label: "무력", color: "text-rose-400" },
-                    cunning: { label: "지략", color: "text-amber-400" },
-                    acting: { label: "연기", color: "text-orange-400" },
-                    insight: { label: "통찰", color: "text-emerald-400" }
+                    might: { label: "무력", color: "text-rose-400", icon: "fa-hand-fist" },
+                    cunning: { label: "지략", color: "text-amber-400", icon: "fa-chess" },
+                    acting: { label: "연기", color: "text-orange-400", icon: "fa-masks-theater" },
+                    insight: { label: "통찰", color: "text-emerald-400", icon: "fa-eye" }
                 };
-                return map[key] || { label: "기본", color: "text-stone-300" };
+                return map[key] || { label: "기본", color: "text-stone-300", icon: "fa-dice-d20" };
             },
 
             // GDD 3.2 공식 기반 보정치 계산 (스탯*1.5 + 기질/유물 + 동기 신뢰도)
@@ -2110,7 +2173,8 @@
                 const d = this.state.duelState;
                 if (!d) return;
                 document.getElementById('duel-enemy-name').textContent = d.enemyName;
-                document.getElementById('duel-enemy-desc').textContent = d.enemyDesc;
+                const descEl = document.getElementById('duel-enemy-desc');
+                if (descEl) descEl.textContent = d.enemyDesc;
                 document.getElementById('duel-turn-badge').textContent = `제 ${d.turn}합`;
                 const duelLabel = document.getElementById('duel-player-label');
                 if (duelLabel) {
@@ -2292,13 +2356,13 @@
                         ? "🔥 [한계 돌파 역전!] 부족한 능력치를 악바리 기세로 뚫어냈습니다! "
                         : (r.isCritSuccess ? "✨ [완벽한 수읽기!] " : "");
                     this.addLog(prefix + r.choice.successText, "success");
-                    this.applyOutcome(r.choice.rewards, (r.isCritSuccess || isMiracle) ? 1.5 : 1);
+                    this.applyOutcome(r.choice.rewards, (r.isCritSuccess || isMiracle) ? 1.5 : 1, false);
                 } else {
                     const prefix = isSevereFail
                         ? "💥 [무리한 강행의 대가!] 준비되지 않은 시도가 큰 화를 불렀습니다! "
                         : (r.isCritFail ? "💥 [치명적인 실수!] " : "");
                     this.addLog(prefix + r.choice.failText, "fail");
-                    this.applyOutcome(r.choice.penalties, (r.isCritFail || isSevereFail) ? 1.5 : 1);
+                    this.applyOutcome(r.choice.penalties, (r.isCritFail || isSevereFail) ? 1.5 : 1, true);
                 }
 
                 this.state.stageIndex += 1;
@@ -2352,6 +2416,7 @@
 
                 // 발각/멘탈 붕괴 체크
                 if (d.suspicion >= 100 || s.mental <= 0) {
+                    document.getElementById('choices-container').innerHTML = '';
                     this.addLog(`${d.enemyName}이(가) 차갑게 눈을 가늘게 뜹니다. "그래... 역시 가짜였군." 모든 연극이 탄로 났습니다!`, "fail");
                     setTimeout(() => this.triggerEnding("end_bad_unmasked"), 1100);
                     return;
@@ -2364,9 +2429,8 @@
                         s.haejinDuelWon = true;
                     }
                     this.state.duelState = null;
-                    d.turn += 1;
+                    this.state.stageIndex += 1;
                     this.state.choiceRerollsLeft = 2;
-                    this.updateDuelHUD();
                     this.updateHUD();
 
                     const container = document.getElementById('choices-container');
@@ -2381,16 +2445,20 @@
                 this.renderDuelChoices();
             },
 
-            applyOutcome(data, mult = 1) {
+            applyOutcome(data, mult = 1, isPenalty = false) {
                 if (!data) return;
                 const s = this.state;
 
                 if (data.hp) {
-                    const delta = data.hp < 0 ? Math.round(data.hp * mult) : data.hp;
+                    const delta = (isPenalty && data.hp < 0) || (!isPenalty && data.hp > 0)
+                        ? Math.round(data.hp * mult)
+                        : data.hp;
                     s.hp = Math.min(s.maxHp, s.hp + delta);
                 }
                 if (data.mental) {
-                    const delta = data.mental < 0 ? Math.round(data.mental * mult) : data.mental;
+                    const delta = (isPenalty && data.mental < 0) || (!isPenalty && data.mental > 0)
+                        ? Math.round(data.mental * mult)
+                        : data.mental;
                     s.mental = Math.min(s.maxMental, s.mental + delta);
                 }
                 if (data.might) s.stats.might += data.might;
@@ -2511,7 +2579,9 @@
 
                 if (!this.unlockedCodex.includes(ep.id)) {
                     this.unlockedCodex.push(ep.id);
-                    localStorage.setItem('ember_chronicles_gdd_codex', JSON.stringify(this.unlockedCodex));
+                    try {
+                        localStorage.setItem('ember_chronicles_gdd_codex', JSON.stringify(this.unlockedCodex));
+                    } catch (e) {}
                 }
                 this.refreshCodexCounter();
 
@@ -2546,6 +2616,8 @@
                 if (titleBadge) titleBadge.textContent = count;
                 const modalBadge = document.getElementById('codex-count-label');
                 if (modalBadge) modalBadge.textContent = `${count}/${total}`;
+                const dockBadge = document.getElementById('dock-codex-count');
+                if (dockBadge) dockBadge.textContent = `${count}/${total}`;
             },
 
             openCodex() {
