@@ -393,7 +393,7 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-amber-400 border border-stone-700" id="hud-profile-badge">야근에 찌든 전략가</span>
-                                <span class="text-[11px] px-2 py-0.5 rounded bg-orange-950/80 text-orange-300 border border-orange-700/60 font-bold" id="hud-reroll-badge">🎲 재굴림: 2/2</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded bg-orange-950/80 text-orange-300 border border-orange-700/60 font-bold" id="hud-reroll-badge">🎲 선택지별 재굴림: 2회/판정</span>
                             </div>
                         </div>
                     </div>
@@ -650,7 +650,7 @@
 
             <div id="dice-action-buttons" class="hidden space-y-2">
                 <button id="btn-dice-reroll" onclick="Game.rerollCurrentDice()" class="w-full py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-amber-950/60 border border-amber-600/70 text-amber-300 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
-                    <span>🎲 주사위 다시 굴리기 (남은 횟수: <span id="dice-reroll-left">2</span>/2)</span>
+                    <span>🎲 이 선택지 주사위 다시 굴리기 (남은 횟수: <span id="dice-reroll-left">2</span>/2)</span>
                 </button>
                 <button id="btn-dice-ok" onclick="Game.confirmDiceRoll()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-600 to-rose-700 hover:from-orange-500 hover:to-rose-600 text-white font-extrabold text-sm transition">
                     결과 확정 (계속 진행)
@@ -1518,7 +1518,7 @@
                 origin: "우디온",
                 profileKey: "type01",
                 stageIndex: 0,
-                rerollsLeft: 2,
+                choiceRerollsLeft: 2,
                 hp: 100,
                 maxHp: 100,
                 mental: 100,
@@ -1837,7 +1837,7 @@
                     origin,
                     profileKey: this.selectedProfileKey,
                     stageIndex: 0,
-                    rerollsLeft: 2,
+                    choiceRerollsLeft: 2,
                     hp: baseHp,
                     maxHp: baseHp,
                     mental: 100,
@@ -1887,7 +1887,7 @@
                 document.getElementById('hud-stage').textContent = `${Math.min(s.stageIndex + 1, GDD_DATA.stages.length)} / ${GDD_DATA.stages.length}장`;
                 document.getElementById('hud-player-title').textContent = `특수 2기 ${s.name}`;
                 document.getElementById('hud-profile-badge').textContent = prof.name;
-                document.getElementById('hud-reroll-badge').textContent = `🎲 재굴림: ${s.rerollsLeft}/2`;
+                document.getElementById('hud-reroll-badge').textContent = `🎲 이 선택지 재굴림: ${s.choiceRerollsLeft}/2`;
                 document.getElementById('hud-item-count').textContent = s.inventory.length;
 
                 document.getElementById('hud-hp').textContent = Math.max(0, s.hp);
@@ -1978,6 +1978,8 @@
             renderChoices(choices) {
                 const container = document.getElementById('choices-container');
                 container.innerHTML = '';
+                this.state.choiceRerollsLeft = 2;
+                this.updateHUD();
 
                 choices.forEach(choice => {
                     const statMeta = this.getStatMeta(choice.stat);
@@ -2023,6 +2025,9 @@
                                 }
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs px-2.5 py-1 rounded bg-stone-950 border border-stone-700 text-amber-300 font-bold leading-snug">
+                                    🎲 재굴림 2회
+                                </span>
                                 <span class="text-xs px-2.5 py-1 rounded bg-stone-950 border ${isUnmet ? 'border-rose-700/70 text-rose-300' : 'border-stone-700 ' + statMeta.color} font-bold leading-snug">
                                     요구: ${statMeta.label} ${reqStat}↑${bondReqLabel}
                                 </span>
@@ -2163,11 +2168,11 @@
             },
 
             rerollCurrentDice() {
-                if (this.state.rerollsLeft <= 0 || !this.state.pendingRoll) return;
-                this.state.rerollsLeft -= 1;
+                if (this.state.choiceRerollsLeft <= 0 || !this.state.pendingRoll) return;
+                this.state.choiceRerollsLeft -= 1;
                 this.updateHUD();
                 const { choice, riskInfo } = this.state.pendingRoll;
-                this.addLog(`🎲 [운명의 재굴림 사용] 주사위를 다시 굴립니다! (남은 횟수: ${this.state.rerollsLeft}/2)`, "system");
+                this.addLog(`🎲 [이 선택지 재굴림 사용] 주사위를 다시 굴립니다! (현재 선택지 남은 횟수: ${this.state.choiceRerollsLeft}/2)`, "system");
                 this.rollDiceInternal(choice, riskInfo, true);
             },
 
@@ -2256,7 +2261,7 @@
                 }
 
                 const rerollBtn = document.getElementById('btn-dice-reroll');
-                const left = this.state.rerollsLeft;
+                const left = this.state.choiceRerollsLeft;
                 document.getElementById('dice-reroll-left').textContent = left;
                 rerollBtn.disabled = left <= 0;
 
@@ -2359,9 +2364,9 @@
                         s.haejinDuelWon = true;
                     }
                     this.state.duelState = null;
-                    document.getElementById('duel-panel').classList.add('hidden');
-                    this.applyOutcome({ mental: 20, bonds: { nagyeon: 2 } });
-                    s.stageIndex += 1;
+                    d.turn += 1;
+                    this.state.choiceRerollsLeft = 2;
+                    this.updateDuelHUD();
                     this.updateHUD();
 
                     const container = document.getElementById('choices-container');
